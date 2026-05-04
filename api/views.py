@@ -177,24 +177,35 @@ class RegisterView(generics.CreateAPIView):
     serializer_class = UserRegisterSerializer
 
 
+# class LoginView(generics.GenericAPIView):
+#     serializer_class = UserLoginSerializer
+#     def post(self, request, *args, **kwargs):
+#         serializer = self.get_serializer(data=request.data)
+#         serializer.is_valid(raise_exception=True)
+#         user = serializer.validated_data["user"]
+
+#         token, _ = Token.objects.get_or_create(user=user)
+#         return Response({
+#             "token": str(token.key),
+#             "user": {
+#                 "user_id": str(user.id),  
+#                 "first_name": user.first_name,
+#                 "last_name": user.last_name,
+#                 "user_type": user.user_type,
+#                 "phone_number": user.phone_number,
+#             }
+#         })
 class LoginView(generics.GenericAPIView):
     serializer_class = UserLoginSerializer
+
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        user = serializer.validated_data["user"]
 
-        token, _ = Token.objects.get_or_create(user=user)
         return Response({
-            "token": str(token.key),
-            "user": {
-                "user_id": str(user.id),  
-                "first_name": user.first_name,
-                "last_name": user.last_name,
-                "user_type": user.user_type,
-                "phone_number": user.phone_number,
-            }
-        })
+            "message": "OTP sent to your email"
+        }, status=200)
+
 
 class ProfileView(generics.RetrieveAPIView):
     serializer_class = UserProfileSerializer
@@ -227,9 +238,23 @@ class VerifyOTPView(generics.GenericAPIView):
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        return Response({"message": "OTP verified successfully"}, status=status.HTTP_200_OK)
-        return Response({"message": "OTP verified successfully"}, status=status.HTTP_200_OK)
 
+        user = serializer.validated_data['user']
+
+        token, _ = Token.objects.get_or_create(user=user)
+
+        return Response({
+            "token": token.key,
+            "user": {
+                "user_id": str(user.id),
+                "first_name": user.first_name,
+                "last_name": user.last_name,
+                "user_type": user.user_type,
+                "phone_number": user.phone_number,
+            }
+        }, status=200)
+
+        
 class TransactionViewSet(viewsets.ModelViewSet):
     queryset = Transaction.objects.all()
     serializer_class = TransactionSerializer
